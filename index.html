@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhishAgentic — ¿Es real o es phishing?</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1> PhishAgentic</h1>
+    <p class="subtitle">¿Es real o es phishing? Pega un mensaje o link sospechoso y revisa las señales antes de hacer clic.</p>
+
+    <label for="input">Mensaje o link sospechoso</label>
+    <textarea id="input" rows="6" placeholder="Pega aquí el mensaje completo, incluyendo el link si trae uno. Nunca pegues tu contraseña."></textarea>
+
+    <button id="analyze">Analizar señales</button>
+
+    <section id="examples">
+      <h2>Prueba con un ejemplo</h2>
+      <button data-example="banco">Banco falso</button>
+      <button data-example="paquete">Paquete falso</button>
+      <button data-example="premio">Premio falso</button>
+      <button data-example="real">Correo real</button>
+    </section>
+
+    <section id="result" hidden>
+      <h2 id="verdict"></h2>
+      <ul id="signals"></ul>
+      <p id="advice"></p>
+    </section>
+
+    <footer>
+      <p>PhishAgentic explica señales y propone; tú decides. No abre el link sospechoso y no es una garantía total.</p>
+    </footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
