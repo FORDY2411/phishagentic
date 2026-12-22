@@ -30,10 +30,26 @@
       <p id="advice"></p>
     </section>
 
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Pregúntale a PhishAgentic</h2>
+      <p>Pega un mensaje o link sospechoso en el chat y el asistente lo revisa, te explica las señales y pinta el semáforo arriba. Nunca abre el link.</p>
+      <p class="assistant-note">Tus mensajes y los datos de esta página se envían al proveedor de IA que elijas en la configuración de abajo. El asistente propone; tú decides. Nunca escribas tu contraseña.</p>
+      <p id="assistant-status" role="status">Conectando el asistente… Si este mensaje no cambia, el asistente no pudo cargar. Puedes usar la página directamente.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+
     <footer>
       <p>PhishAgentic explica señales y propone; tú decides. No abre el link sospechoso y no es una garantía total.</p>
     </footer>
   </main>
-  <script src="script.js"></script>
+  <script type="module" src="script.js"></script>
+  <script type="module" src="site.js"></script>
 </body>
 </html>

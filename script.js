@@ -13,7 +13,7 @@ const OFFICIAL = {
   mercadopago: ["mercadopago.com.mx"]
 };
 
-const EXAMPLES = {
+export const EXAMPLES = {
   banco: "BBVA: Tu cuenta fue suspendida por seguridad. Verifica tu contraseña en las próximas 2 horas o será bloqueada: http://bbva-seguro-login.xyz/verificar",
   paquete: "DHL: Tu paquete está retenido. Paga $49 de aduana hoy para liberarlo: https://dhl-mexico-envios.top/pagar",
   premio: "¡FELICIDADES! Ganaste un iPhone 17. Reclama tu premio ahora, solo paga el envío con tarjeta: https://premios-mexico.click/ganar",
@@ -29,7 +29,7 @@ function domainOf(url) {
   catch { return ""; }
 }
 
-function analyzePhishing(text) {
+export function analyzePhishing(text) {
   const lower = text.toLowerCase();
   const signals = [];
   let score = 0;
@@ -88,27 +88,110 @@ function analyzePhishing(text) {
   return { score, level, verdict, signals, advice };
 }
 
-const input = document.getElementById("input");
-const result = document.getElementById("result");
 
-function showResult() {
-  const r = analyzePhishing(input.value.trim());
-  result.hidden = false;
-  result.className = r.level;
-  document.getElementById("verdict").textContent = r.verdict;
-  document.getElementById("signals").innerHTML =
-    r.signals.map((s) => `<li>${s}</li>`).join("");
-  document.getElementById("advice").textContent = r.advice;
+/**
+ * The page: one object that the buttons and the assistant both use, so they share rules.
+ */
+export class PhishPage {
+  static MAX_LENGTH = 4000;
+
+  /**
+   * :param input: The textarea element.
+   * :param result: The result section element.
+   * :param doc: The document, to reach the verdict, signals and advice elements.
+   */
+  constructor(input, result, doc) {
+    this.input = input;
+    this.result = result;
+    this.doc = doc;
+    this.last = null;
+  }
+
+  /**
+   * Check the text and analyze it. Changes nothing on the page. Never opens a link.
+   *
+   * :param text: The suspicious message or link.
+   * :return: {ok: true, ...analysis}, or {ok: false, reason, field}.
+   */
+  analyze(text) {
+    const clean = typeof text === "string" ? text.trim() : "";
+    if (!clean) {
+      return {ok: false, reason: "No hay texto que analizar. Pega el mensaje o link sospechoso.", field: "text"};
+    }
+    if (clean.length > PhishPage.MAX_LENGTH) {
+      return {ok: false, reason: "El texto es demasiado largo. Pega solo el mensaje sospechoso.", field: "text"};
+    }
+    const r = analyzePhishing(clean);
+    return {ok: true, level: r.level, verdict: r.verdict, score: r.score, signals: r.signals, advice: r.advice, linkOpened: false};
+  }
+
+  /**
+   * Analyze the text and paint the traffic light on the page. Reversible: the visitor
+   * can type something else and analyze again.
+   *
+   * :param text: The text to show and analyze.
+   * :return: The same result as analyze().
+   */
+  show(text) {
+    const r = this.analyze(text);
+    if (!r.ok) {
+      return r;
+    }
+    this.input.value = text.trim();
+    this.paint(r);
+    return r;
+  }
+
+  /**
+   * Paint a result in the result section.
+   *
+   * :param r: An ok result from analyze().
+   */
+  paint(r) {
+    this.last = {level: r.level, verdict: r.verdict};
+    this.result.hidden = false;
+    this.result.className = r.level;
+    this.doc.getElementById("verdict").textContent = r.verdict;
+    this.doc.getElementById("signals").innerHTML = r.signals.map((s) => "<li>" + escapeHtml(s) + "</li>").join("");
+    this.doc.getElementById("advice").textContent = r.advice;
+  }
+
+  /**
+   * The state the page shows, as plain data.
+   *
+   * :return: The text in the box and the last verdict shown.
+   */
+  getState() {
+    return {text: this.input.value, shown: this.last ? {...this.last} : null};
+  }
 }
 
-document.getElementById("analyze").addEventListener("click", showResult);
+function escapeHtml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
 
-document.querySelectorAll("[data-example]").forEach((button) => {
-  button.addEventListener("click", () => {
-    input.value = EXAMPLES[button.dataset.example];
-    showResult();
+export class App {
+  static page = null;
+}
+
+// Wire the page only when its elements exist. The action bridge frame imports this file
+// to reuse analyzePhishing and has no such page.
+const input = document.getElementById("input");
+const result = document.getElementById("result");
+if (input && result) {
+  App.page = new PhishPage(input, result, document);
+  document.getElementById("analyze").addEventListener("click", () => {
+    const r = App.page.show(input.value);
+    if (!r.ok) {
+      input.focus();
+    }
   });
-});
-
-// Para la etapa agentificada: otros agentes podrán llamar esta acción.
-window.PhishAgentic = { analyze: analyzePhishing };
+  document.querySelectorAll("[data-example]").forEach((button) => {
+    button.addEventListener("click", () => {
+      App.page.show(EXAMPLES[button.dataset.example]);
+    });
+  });
+  if (typeof window !== "undefined") {
+    window.PhishAgentic = {analyze: analyzePhishing};
+  }
+}

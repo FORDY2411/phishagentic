@@ -32,14 +32,41 @@ It also recognizes official domains, so a real message can come back green.
 
 ## Try it
 
-Open `index.html` through a local server:
+Serve the folder with the skill's server (it sends the CORS header other agent
+sites need). From the folder that contains both `agentic-web/` and `phisagentic/`:
 
-​```bash
-python -m http.server 8080
-​```
+```bash
+node agentic-web/skills/agentify-website/scripts/serve_site.mjs phisagentic --port 8080
+```
 
-Then visit `http://127.0.0.1:8080` and try the four built-in examples:
-fake bank, fake package, fake prize, and a real email.
+Then visit `http://127.0.0.1:8080`. The page works without the assistant: try the
+four built-in examples. To chat with the assistant, open **AI model settings**, paste
+your own LLM key and save. On `localhost`/`127.0.0.1` the runtime also saves the key in a
+cookie any local site can read, so use a key with a low spending limit; afterwards select
+**Delete setup** under **Advanced settings (optional)** and close the tab.
+
+The assistant sends your messages, and the page data it reads, to the LLM provider you
+pick. The analysis itself runs in your browser.
+
+## Agent
+
+- Network `phishagentic_assistant`, one agent (`phishagentic_assistant`), replies in Spanish.
+- `analyze_message` (read): analyzes the pasted text or link with `analyzePhishing` and
+  returns verdict, signals and advice. Never opens the link.
+- `show_result` (reversible write): paints the traffic light on the page.
+- No irreversible actions: nothing is sent, paid or shared.
+- Network URL: `<your host>/phishagentic_assistant`. Other agent sites get only
+  `analyze_message` (through `bridge/bridge-actions.js`, `callerOrigins: "*"`: it returns
+  only the analysis of the text their visitor pastes). They get no page tools.
+
+## Files
+
+`index.html`, `style.css`, `script.js` (page + `analyzePhishing`), `site.js`,
+`site-actions.js`, `phishagentic_assistant.hocon` (source) and generated
+`phishagentic_assistant.network.json`, `agent-manifest.json`, `links.json`,
+`agent-mcp.json`, `.well-known/`, `bridge/`, `runtime/` (unchanged copy), `tests/`.
+
+Tests: `node --test "tests/*.test.mjs"`.
 
 ## Safety rules
 
@@ -51,7 +78,7 @@ fake bank, fake package, fake prize, and a real email.
 ## Roadmap
 
 - [x] Phishing detector page with traffic-light verdict and examples
-- [ ] Agentify with the official Open Agentic Web runtime and
+- [x] Agentify with the official Open Agentic Web runtime and
       `agent-manifest.json`, so other agents can ask PhishAgentic
       to check a message before following a link
 - [ ] Public deployment and conformance check

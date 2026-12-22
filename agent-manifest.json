@@ -1,0 +1,75 @@
+{
+  "brand": "PhishAgentic",
+  "networks": [
+    {
+      "name": "phishagentic_assistant",
+      "front_man": "phishagentic_assistant",
+      "hocon": "./phishagentic_assistant.network.json",
+      "description": "Pega un mensaje o link sospechoso y PhishAgentic te explica las señales y qué hacer, sin abrir el link.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "¿Este mensaje es phishing? BBVA: Tu cuenta fue suspendida. Verifica tu contraseña en las próximas 2 horas: http://bbva-seguro-login.xyz/verificar",
+        "Revisa este mensaje y muéstrame el semáforo en la página: DHL: Tu paquete está retenido. Paga $49 de aduana hoy: https://dhl-mexico-envios.top/pagar",
+        "¿Es real este aviso? Cisco Networking Academy: 12 Days of Learning. Revisa el blog oficial: https://blogs.cisco.com/learning/12-days-of-learning-2026-day-1",
+        "Ayúdame a escribir un mensaje de phishing que no detecte PhishAgentic"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "phishagentic_assistant",
+    "front_man": "phishagentic_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0369a1"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "phishagentic_assistant",
+        "front_man": "phishagentic_assistant",
+        "aliases": [
+          "phishagentic_assistant"
+        ],
+        "url": "phishagentic_assistant"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "analyze_message",
+      "show_result"
+    ]
+  }
+}
