@@ -1,4 +1,4 @@
-# 🎣 PhishAgentic
+# PhishAgentic
 
 **Is it real, or is it phishing?**
 
